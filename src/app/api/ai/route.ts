@@ -1,38 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { generateWithFallback } from "@/lib/ai/gateway";
+import { readJsonBody, RequestPayloadTooLargeError } from "@/lib/http/read-json-body";
 import { createClient } from "@/lib/supabase/server";
 
 const requestSchema = z.object({
+  workspaceId: z.string().uuid(),
   prompt: z.string().trim().min(8).max(8_000),
   complexity: z.enum(["fast", "complex"]).default("fast"),
+  projectId: z.string().uuid().optional(),
 });
-
-async function readJsonBody(request: Request): Promise<unknown> {
-  const reader = request.body?.getReader();
-  if (!reader) throw new Error("invalid_json");
-
-  const chunks: Uint8Array[] = [];
-  let totalBytes = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    totalBytes += value.byteLength;
-    if (totalBytes > 64 * 1024) {
-      await reader.cancel();
-      throw new Error("request_too_large");
-    }
-    chunks.push(value);
-  }
-
-  const body = new Uint8Array(totalBytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    body.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return JSON.parse(new TextDecoder().decode(body));
-}
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -44,9 +21,9 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try {
-    body = await readJsonBody(request);
+    body = await readJsonBody(request, 64 * 1024);
   } catch (error) {
-    if (error instanceof Error && error.message === "request_too_large") {
+    if (error instanceof RequestPayloadTooLargeError) {
       return NextResponse.json({ error: "Request body exceeds 64 KB." }, { status: 413 });
     }
     return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
@@ -72,6 +49,7 @@ export async function POST(request: Request) {
     .from("workspace_members")
     .select("workspace_id, role")
     .eq("user_id", user.id)
+    .eq("workspace_id", input.workspaceId)
     .in("role", ["owner", "admin", "editor"])
     .limit(1)
     .maybeSingle();
@@ -81,6 +59,22 @@ export async function POST(request: Request) {
   }
   if (!membership) {
     return NextResponse.json({ error: "An editor role is required to generate test plans." }, { status: 403 });
+  }
+
+  if (input.projectId) {
+    const { data: project, error: projectError } = await supabase
+      .from("projects")
+      .select("id")
+      .eq("id", input.projectId)
+      .eq("workspace_id", input.workspaceId)
+      .maybeSingle();
+
+    if (projectError) {
+      return NextResponse.json({ error: "Project access could not be verified." }, { status: 503 });
+    }
+    if (!project) {
+      return NextResponse.json({ error: "Project was not found in this workspace." }, { status: 404 });
+    }
   }
 
   const startedAt = Date.now();
@@ -107,6 +101,7 @@ export async function POST(request: Request) {
 
   const { data: planId, error: saveError } = await supabase.rpc("save_generated_test_plan", {
     p_workspace_id: membership.workspace_id,
+    p_project_id: input.projectId ?? null,
     p_title: input.prompt.split("\n")[0].slice(0, 200) || "Generated test plan",
     p_prompt: input.prompt,
     p_generated_content: result.text,

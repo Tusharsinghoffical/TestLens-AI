@@ -183,6 +183,7 @@ $$;
 
 create or replace function public.save_generated_test_plan(
   p_workspace_id uuid,
+  p_project_id uuid,
   p_title text,
   p_prompt text,
   p_generated_content text,
@@ -198,9 +199,9 @@ declare
   new_plan_id uuid;
 begin
   insert into public.test_plans (
-    workspace_id, title, prompt, generated_content, created_by
+    workspace_id, project_id, title, prompt, generated_content, created_by
   ) values (
-    p_workspace_id, p_title, p_prompt, p_generated_content, auth.uid()
+    p_workspace_id, p_project_id, p_title, p_prompt, p_generated_content, auth.uid()
   )
   returning id into new_plan_id;
 
@@ -281,12 +282,12 @@ create policy "Users can log their own AI interactions"
 
 revoke all on public.request_limits from anon, authenticated;
 revoke all on function public.consume_api_rate_limit() from public, anon;
-revoke all on function public.save_generated_test_plan(uuid, text, text, text, text, text, integer) from public, anon;
+revoke all on function public.save_generated_test_plan(uuid, uuid, text, text, text, text, text, integer) from public, anon;
 revoke all on function public.is_workspace_member(uuid) from public, anon;
 revoke all on function public.can_edit_workspace(uuid) from public, anon;
 revoke all on function public.can_manage_workspace(uuid) from public, anon;
 grant execute on function public.consume_api_rate_limit() to authenticated;
-grant execute on function public.save_generated_test_plan(uuid, text, text, text, text, text, integer) to authenticated;
+grant execute on function public.save_generated_test_plan(uuid, uuid, text, text, text, text, text, integer) to authenticated;
 grant execute on function public.is_workspace_member(uuid) to authenticated;
 grant execute on function public.can_edit_workspace(uuid) to authenticated;
 grant execute on function public.can_manage_workspace(uuid) to authenticated;

@@ -14,7 +14,7 @@ Teams spend time translating feature descriptions into consistent, complete test
 
 ### Features
 - **MVP:** Supabase email/password sign-up and sign-in; protected workspace; AI test-plan generation; Gemini/Groq routing with optional local fallback; per-user rate limit; AI interaction audit log; tenant-aware schema; private workspace storage; responsive dashboard.
-- **Future scope:** CRUD screens for projects and plans, invitations and role management, plan export/import, file upload UI, notifications, billing, usage metering, provider-level cost accounting, team activity feeds, and richer analytics.
+- **Future scope:** project and plan editing/deletion, invitations and role management, plan export/import, file upload UI, in-app notifications, billing, usage metering, provider-level cost accounting, and richer analytics.
 
 ### Functional requirements
 1. Authenticate users through Supabase Auth; unauthenticated users cannot use the dashboard or AI API.
@@ -70,7 +70,7 @@ Browser (Next.js App Router, TypeScript, Tailwind)
 Email/password sign-in/up uses `@supabase/ssr` browser clients. Cookie-backed server clients call `auth.getUser()` (not an unverified decoded token) to protect server-rendered pages and API routes. The proxy refreshes sessions and redirects dashboard traffic to `/login`; APIs return 401/503 JSON responses. Supabase JWT verification and database RLS remain mandatory even when a route is protected.
 
 ### API flow
-`POST /api/ai` accepts `{ "prompt": "...", "complexity": "fast" | "complex" }`, limits prompts to 8–8,000 characters, and returns `{ result, provider, model, latencyMs, planId }`. Errors use 400, 401, 429, 502, or 503 without leaking provider responses.
+`POST /api/ai` accepts `{ "workspaceId": "<uuid>", "prompt": "...", "complexity": "fast" | "complex", "projectId": "<optional uuid>" }`, limits prompts to 8–8,000 characters and bodies to 64 KiB, and returns `{ result, provider, model, latencyMs, planId }`. `POST /api/projects` accepts a workspace UUID, project name, and optional description. Errors use 400, 401, 403, 404, 413, 429, 502, or 503 without leaking provider responses.
 
 ### AI routing logic
 - Fast: Groq → Gemini → optional local model.
@@ -105,7 +105,9 @@ RLS is enabled on every application table. Workspace members can read tenant dat
 src/
   app/
     api/ai/route.ts       Authenticated, validated AI endpoint
+    api/projects/route.ts Authenticated project creation endpoint
     login/page.tsx        Sign-in and sign-up screen
+    icon.svg              TestLens favicon
     globals.css           Tailwind import and responsive design system
     layout.tsx            Root metadata and layout
     page.tsx              Protected workspace dashboard
@@ -114,8 +116,10 @@ src/
     login-form.tsx        Supabase email/password form
   lib/
     ai/gateway.ts         Provider selection, retry, and fallback
+    http/read-json-body.ts Bounded streaming JSON request parser
     supabase/client.ts    Browser Supabase client
     supabase/server.ts    Cookie-aware server Supabase client
+    supabase/storage.ts   Validated uploads and short-lived private URLs
   proxy.ts                Session refresh and route protection
 supabase/migrations/      PostgreSQL schema, roles, functions, and RLS
 .env.example             Names of required/optional environment variables
@@ -130,7 +134,7 @@ The browser and server clients use `@supabase/ssr`; the cookie adapter in `src/l
 
 ## 6. API layer design
 
-The current API is `POST /api/ai`. Request parsing uses Zod, prompt length is bounded, and responses contain safe, stable errors. Authenticated calls consume the `consume_api_rate_limit` SQL RPC (15 requests/minute by default); its counter is atomic across application instances. Add route-specific schemas, ownership checks, request IDs, and structured server logs for future routes. Use explicit CORS allowlists if a separate client origin is introduced.
+The APIs are `POST /api/ai` and `POST /api/projects`. Request parsing uses Zod, payload and field lengths are bounded, and responses contain safe, stable errors. Authenticated AI calls consume the `consume_api_rate_limit` SQL RPC (15 requests/minute); the limit is fixed in the function and its counter is atomic across application instances. Project creation validates the editor role and relies on RLS for tenant ownership. Add request IDs and structured server logs as the API surface grows. Use explicit CORS allowlists if a separate client origin is introduced.
 
 ## 7. AI service layer
 
@@ -145,19 +149,19 @@ The current API is `POST /api/ai`. Request parsing uses Zod, prompt length is bo
 
 ## 9. Core features implementation
 
-The protected dashboard presents workspace metrics, sample project rows, activity, and a functional AI Studio. The AI Studio submits a prompt to the protected API, saves a draft test plan and interaction log, and renders provider/model metadata and errors. The current dashboard metrics and project/activity rows are demonstration fixtures; connect these views to the RLS-protected tables before using them as operational reporting. The schema provides the backend foundation for saved plans, notifications, and project CRUD.
+The protected dashboard reads project, saved-plan, workspace-member, and AI-interaction data from Supabase under RLS. Users with an editor role can create projects; the AI Studio submits a prompt, optionally associates it with a project, transactionally saves a draft plan and interaction log, and renders provider/model metadata and errors. Recent plans and interaction activity are shown in the workspace tables. Coverage metrics and in-app notification delivery require test execution and notification data, so they are not represented as fabricated values.
 
 ## 10. State management
 
-Use local React state for the small current interaction surface (login, navigation, AI form/results). Supabase owns the auth session and refresh. No client-side global store is needed yet; add a query cache or a small shared context when cross-page server data is introduced, and never cache credentials in browser state.
+Use local React state for the small current interaction surface (login, navigation, AI form/results). Supabase owns the auth session and refresh. The workspace selector scopes dashboard reads and write requests to a membership already verified by RLS. No client-side global store is needed yet; add a query cache or a small shared context when cross-page server data is introduced, and never cache credentials in browser state.
 
 ## 11. File storage system
 
-The migration creates a private `workspace-files` bucket with a 10 MiB file limit. Store objects under `<workspace-uuid>/<opaque-object-id>` and let Storage RLS verify workspace membership and editor role. Use signed URLs with short expirations for downloads; validate MIME type and size in an upload API before enabling the future upload UI. Avoid trusting a user-provided path or filename as an authorization boundary.
+The migration creates a private `workspace-files` bucket with a 10 MiB file limit. `src/lib/supabase/storage.ts` validates file size/type, creates opaque object paths under `<workspace-uuid>/`, and issues signed URLs that expire after 60 seconds. Storage RLS independently verifies workspace membership and editor role; the helper does not treat the client-supplied path as authorization. Add the upload UI and server-side content inspection before accepting untrusted production files.
 
 ## 12. Role-based access control (RBAC)
 
-Workspace memberships use `owner`, `admin`, `editor`, and `viewer`. Owners/admins manage memberships; editors may create and edit projects/plans; viewers can read; all data access is additionally scoped by workspace membership. Database RLS is authoritative; hiding a button in the UI is not authorization. Add role-specific management APIs/UI only after server-side role checks and tests are in place.
+Workspace memberships use `owner`, `admin`, `editor`, and `viewer`. Owners/admins manage memberships; editors may create and edit projects/plans; viewers can read; all data access is additionally scoped by workspace membership. The dashboard hides write actions from viewers, while API role checks and database RLS remain authoritative. Add role-specific management APIs/UI only after server-side role checks and tests are in place.
 
 ## 13. Security design
 
@@ -209,7 +213,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Prerequisites: Node.js 20.9 or newer and npm. Run `npm run lint`, `npx tsc --noEmit`, and `npm run build` before deployment. `POST /api/ai` accepts JSON with `prompt` (8–8,000 characters) and optional `complexity` (`fast` or `complex`). The success response includes `result`, `provider`, `model`, `latencyMs`, and `planId`; clients should handle 400, 401, 429, 502, and 503. Migration/RLS policy changes must be reviewed together and applied through the Supabase migration workflow.
+Prerequisites: Node.js 20.9 or newer and npm. Run `npm run lint`, `npx tsc --noEmit`, and `npm run build` before deployment. `POST /api/ai` accepts `workspaceId`, `prompt` (8–8,000 characters), optional `complexity` (`fast` or `complex`), and optional `projectId`. The success response includes `result`, `provider`, `model`, `latencyMs`, and `planId`; clients should handle 400, 401, 403, 404, 413, 429, 502, and 503. `POST /api/projects` creates a project in the selected workspace. Migration/RLS policy changes must be reviewed together and applied through the Supabase migration workflow.
 
 ## 19. Scaling strategy
 
