@@ -1,0 +1,22 @@
+[
+  {
+    "id": "find-c1",
+    "asset_id": "asset-c1",
+    "at_ms": 18500,
+    "category": "api_error",
+    "title": "Checkout endpoint returned HTTP 500",
+    "description": "Network panel displays POST /api/checkout status 500 after clicking Pay Now.",
+    "severity": "critical",
+    "confidence": 0.94
+  },
+  {
+    "id": "find-c2",
+    "asset_id": "asset-c2",
+    "at_ms": 43000,
+    "category": "ui_state",
+    "title": "Pay Now CTA stuck disabled",
+    "description": "Pay Now button remains disabled despite valid card and CVC inputs.",
+    "severity": "high",
+    "confidence": 0.88
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "name": "testlens-ai",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "build:gateway": "pnpm --filter @testlens/ai-gateway build:edge",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:all": "pnpm typecheck && pnpm lint && pnpm --filter @testlens/shared test:coverage && pnpm --filter @testlens/ai-gateway test:coverage && pnpm test && pnpm build",
+    "test:pipeline": "pnpm --filter web test:pipeline",
+    "eval": "pnpm --filter @testlens/ai-gateway eval",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.6.0",
+    "@commitlint/config-conventional": "^19.6.0",
+    "eslint": "^9.18.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.4.1",
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.4",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TestLens AI Extension Options</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        max-width: 640px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        color: #0f172a;
+        background: #f8fafc;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+      }
+      .explainer {
+        background: #f1f5f9;
+        border-left: 3px solid #0284c7;
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+        margin: 0.75rem 0;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      button {
+        background: #0f172a;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 0.5rem 0.9rem;
+        cursor: pointer;
+      }
+      .muted {
+        color: #64748b;
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>TestLens AI Companion Options</h1>
+    <p class="muted" id="version-label">Version 0.1.0</p>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <strong>Desktop App Connection</strong>
+          <div class="muted" id="desktop-status">Checking...</div>
+        </div>
+        <button type="button" id="check-btn">Check Connection</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <strong>Developer Mode (Console &amp; Network Error Capture)</strong>
+          <div class="muted">Attach sanitized console errors and HTTP &gt;= 400 events to QA sessions.</div>
+        </div>
+        <input type="checkbox" id="dev-mode-toggle" aria-label="Enable Developer Mode" />
+      </div>
+      <div class="explainer" id="privacy-explainer">
+        <strong>Privacy Explainer:</strong> When enabled on active meeting tabs, TestLens captures only
+        <code>console.error</code> messages, URL pathnames (query strings stripped), HTTP status codes
+        <code>&gt;= 400</code>, and timestamps as <code>console</code> evidence. Request/response bodies,
+        cookies, and authorization headers are <strong>never</strong> captured or transmitted.
+      </div>
+      <div id="confirm-bar" style="display: none; margin-top: 0.75rem">
+        <button type="button" id="confirm-enable">I Understand — Enable Developer Mode</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Privacy Policy Summary</h2>
+      <p class="muted">
+        TestLens AI runs strictly on Google Meet, Zoom, and Microsoft Teams tabs. No browsing history,
+        cookies, or background telemetry is collected. See <code>PRIVACY.md</code> for full details.
+      </p>
+    </div>
+
+    <script type="module" src="/src/options.ts"></script>
+  </body>
+</html>

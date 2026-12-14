@@ -1,0 +1,35 @@
+name: Weekly Database Backup
+
+on:
+  schedule:
+    - cron: '0 3 * * 0' # Sundays at 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Encrypted pg_dump Backup
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client gnupg
+
+      - name: Run pg_dump & encrypt with AES-256
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: |
+          STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-acl -Fc -f "testlens-db-${STAMP}.dump"
+          gpg --batch --yes --passphrase "$BACKUP_ENCRYPTION_PASSPHRASE" \
+            --symmetric --cipher-algo AES256 "testlens-db-${STAMP}.dump"
+          rm -f "testlens-db-${STAMP}.dump"
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b5a444f64d1823c7c607c88ba # v4.6.2
+        with:
+          name: testlens-db-backup-${{ github.run_id }}
+          path: testlens-db-*.dump.gpg
+          retention-days: 30

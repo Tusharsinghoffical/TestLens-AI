@@ -1,0 +1,25 @@
+appId: com.testlens.desktop
+productName: TestLens AI
+directories:
+  output: release
+files:
+  - dist/**
+  - dist-electron/**
+  - package.json
+publish:
+  provider: github
+  releaseType: release
+win:
+  target:
+    - nsis
+  verifyUpdateCodeSignature: true
+mac:
+  category: public.app-category.developer-tools
+  target:
+    - dmg
+  hardenedRuntime: true
+  gatekeeperAssess: false
+linux:
+  target:
+    - AppImage
+  category: Development

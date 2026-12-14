@@ -1,0 +1,20 @@
+[
+  {
+    "id": "seg-c1",
+    "start_ms": 5000,
+    "end_ms": 12000,
+    "text": "Opening the checkout page and entering a test Visa card."
+  },
+  {
+    "id": "seg-c2",
+    "start_ms": 16000,
+    "end_ms": 23000,
+    "text": "Clicking Pay Now, and the network tab shows a 500 error from /api/checkout."
+  },
+  {
+    "id": "seg-c3",
+    "start_ms": 38000,
+    "end_ms": 46000,
+    "text": "I corrected the CVC field, but the Pay Now button is still disabled."
+  }
+]

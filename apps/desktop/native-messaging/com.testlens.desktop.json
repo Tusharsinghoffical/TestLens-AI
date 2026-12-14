@@ -1,0 +1,7 @@
+{
+  "name": "com.testlens.desktop",
+  "description": "TestLens AI Desktop Native Messaging Host",
+  "path": "host.mjs",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://REPLACE_WITH_EXTENSION_ID/"]
+}

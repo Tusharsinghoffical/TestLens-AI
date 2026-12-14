@@ -1,0 +1,22 @@
+[
+  {
+    "id": "find-a1",
+    "asset_id": "asset-a1",
+    "at_ms": 26000,
+    "category": "auth",
+    "title": "OAuth callback redirect loop",
+    "description": "Browser redirects /auth/callback -> /login repeatedly without establishing session.",
+    "severity": "critical",
+    "confidence": 0.92
+  },
+  {
+    "id": "find-a2",
+    "asset_id": "asset-a2",
+    "at_ms": 63500,
+    "category": "layout",
+    "title": "Header text overlap at 375px viewport",
+    "description": "Hamburger button overlaps the header title on narrow mobile screens.",
+    "severity": "medium",
+    "confidence": 0.85
+  }
+]

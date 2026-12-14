@@ -1,0 +1,67 @@
+name: Deploy Supabase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - 'packages/ai-gateway/**'
+      - '.github/workflows/deploy-supabase.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-production:
+    name: Push Migrations & Deploy Edge Functions
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.SUPABASE_DASHBOARD_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@a7487c7e89a18df2991f7f222e4898b00d66ddda # v4.1.0
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@ea19e9643984c735453d29c60070c92c1c28326a # v1.9.1
+        with:
+          version: latest
+
+      - name: Install & bundle Edge ai-gateway
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build:gateway
+
+      - name: Link & push database migrations
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+          supabase db push
+
+      - name: Set Edge Function secrets & deploy functions
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase secrets set \
+            GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY }}" \
+            GROQ_API_KEY="${{ secrets.GROQ_API_KEY }}" \
+            WORKER_SECRET="${{ secrets.WORKER_SECRET }}" \
+            RESEND_API_KEY="${{ secrets.RESEND_API_KEY }}"
+          supabase functions deploy start-analysis --no-verify-jwt=false
+          supabase functions deploy run-step --no-verify-jwt
+          supabase functions deploy purge-expired --no-verify-jwt
+          supabase functions deploy send-email --no-verify-jwt

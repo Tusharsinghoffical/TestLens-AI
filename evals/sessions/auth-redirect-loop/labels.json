@@ -1,0 +1,12 @@
+[
+  {
+    "at_ms": 25000,
+    "category": "auth",
+    "title": "OAuth callback redirects back to /login in a loop"
+  },
+  {
+    "at_ms": 62000,
+    "category": "layout",
+    "title": "Mobile navigation drawer overlaps header title"
+  }
+]

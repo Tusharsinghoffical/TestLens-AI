@@ -1,0 +1,22 @@
+[
+  {
+    "id": "find-u1",
+    "asset_id": "asset-u1",
+    "at_ms": 32000,
+    "category": "network",
+    "title": "TUS upload stalls at 50%",
+    "description": "Upload progress remains at 50% for over 20 seconds with no retry requests.",
+    "severity": "high",
+    "confidence": 0.91
+  },
+  {
+    "id": "find-u2",
+    "asset_id": "asset-u2",
+    "at_ms": 55000,
+    "category": "ui_state",
+    "title": "Premature Saved toast displayed",
+    "description": "UI renders Saved confirmation banner while upload status is still incomplete.",
+    "severity": "medium",
+    "confidence": 0.87
+  }
+]

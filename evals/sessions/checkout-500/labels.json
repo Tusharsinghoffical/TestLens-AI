@@ -1,0 +1,12 @@
+[
+  {
+    "at_ms": 18000,
+    "category": "api_error",
+    "title": "POST /api/checkout returns 500 Internal Server Error"
+  },
+  {
+    "at_ms": 42000,
+    "category": "ui_state",
+    "title": "Pay Now button remains disabled after fixing card input"
+  }
+]

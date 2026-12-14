@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+    <title>TestLens Widget</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        font-family: system-ui, -apple-system, sans-serif;
+        overflow: hidden;
+        user-select: none;
+      }
+      #widget {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 6px 8px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.92);
+        color: #f8fafc;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        transition: opacity 0.25s ease;
+        -webkit-app-region: drag;
+      }
+      #widget.idle {
+        opacity: 0.45;
+      }
+      #widget:hover,
+      #widget:focus-within {
+        opacity: 1;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .no-drag {
+        -webkit-app-region: no-drag;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: #64748b;
+        flex-shrink: 0;
+      }
+      .dot.recording {
+        background: #ef4444;
+      }
+      .timer {
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .status {
+        font-size: 11px;
+        color: #cbd5e1;
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      button {
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: rgba(30, 41, 59, 0.9);
+        color: #f8fafc;
+        border-radius: 6px;
+        padding: 4px 6px;
+        font-size: 11px;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 2px solid #38bdf8;
+        outline-offset: 1px;
+      }
+      button.stop {
+        background: #dc2626;
+        border-color: #dc2626;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .toast {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11px;
+        background: rgba(30, 41, 59, 0.96);
+        border-radius: 6px;
+        padding: 4px 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="widget" role="region" aria-label="TestLens floating controls">
+      <div class="row">
+        <span id="rec-dot" class="dot" aria-hidden="true"></span>
+        <span id="mic-dot" class="dot" title="Microphone activity" aria-hidden="true"></span>
+        <span id="timer" class="timer">00:00:00</span>
+        <span id="status-text" class="status">Not capturing</span>
+        <button
+          id="btn-toggle"
+          type="button"
+          class="no-drag"
+          aria-label="Collapse or expand widget"
+          title="Collapse / Expand"
+        >
+          ⇄
+        </button>
+      </div>
+
+      <div id="controls" class="row no-drag">
+        <button id="btn-shot" type="button" title="Screenshot (Ctrl/Cmd+Shift+S)" aria-label="Take screenshot">
+          📷
+        </button>
+        <button id="btn-area" type="button" title="Capture area (Ctrl/Cmd+Shift+A)" aria-label="Capture area">
+          ✂
+        </button>
+        <button id="btn-pause" type="button" title="Pause / Resume (Ctrl/Cmd+Shift+P)" aria-label="Pause or resume">
+          ⏸
+        </button>
+        <button id="btn-mute" type="button" title="Mute / Unmute (Ctrl/Cmd+Shift+M)" aria-label="Mute or unmute microphone">
+          🎙
+        </button>
+        <button id="btn-bug" type="button" title="Mark bug" aria-label="Mark bug">
+          🐞
+        </button>
+        <button id="btn-stop" type="button" class="stop" title="Stop session" aria-label="Stop session">
+          ■
+        </button>
+      </div>
+
+      <div id="undo-toast" class="toast no-drag hidden" role="alert">
+        <span>Stopping in 3s...</span>
+        <button id="btn-undo" type="button">Undo</button>
+      </div>
+    </div>
+    <script type="module" src="/src/renderer/floating/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "seg-a1",
+    "start_ms": 10000,
+    "end_ms": 18000,
+    "text": "Testing Google sign-in flow on staging."
+  },
+  {
+    "id": "seg-a2",
+    "start_ms": 22000,
+    "end_ms": 30000,
+    "text": "After consenting, /auth/callback bounces straight back to /login."
+  },
+  {
+    "id": "seg-a3",
+    "start_ms": 58000,
+    "end_ms": 66000,
+    "text": "On 375px width the mobile menu icon overlaps the page title."
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "at_ms": 31000,
+    "category": "network",
+    "title": "Resumable upload stalls at 50% without retry"
+  },
+  {
+    "at_ms": 54000,
+    "category": "ui_state",
+    "title": "Success toast shown while upload is still pending"
+  }
+]

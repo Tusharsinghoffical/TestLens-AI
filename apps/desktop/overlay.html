@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+    <title>Capture Overlay</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: rgba(15, 23, 42, 0.25);
+        cursor: crosshair;
+        user-select: none;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      #selection {
+        position: fixed;
+        border: 2px solid #38bdf8;
+        background: rgba(56, 189, 248, 0.14);
+        display: none;
+        pointer-events: none;
+      }
+      #size-readout {
+        position: fixed;
+        padding: 3px 8px;
+        border-radius: 4px;
+        background: rgba(15, 23, 42, 0.9);
+        color: #f8fafc;
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+        display: none;
+        pointer-events: none;
+      }
+      #toolbar {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: rgba(15, 23, 42, 0.94);
+        color: #f8fafc;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+      }
+      input {
+        padding: 5px 8px;
+        border-radius: 6px;
+        border: 1px solid #475569;
+        background: #0f172a;
+        color: #f8fafc;
+        font-size: 12px;
+        width: 220px;
+      }
+      button {
+        padding: 5px 10px;
+        border-radius: 6px;
+        border: none;
+        background: #2563eb;
+        color: #fff;
+        font-size: 12px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="selection"></div>
+    <div id="size-readout"></div>
+    <div id="toolbar">
+      <span id="hint" style="font-size: 12px">Drag to select region • Enter to capture • Esc to cancel</span>
+      <input id="note-input" type="text" placeholder="Optional note (Enter to save)" />
+      <button id="btn-blur" type="button" style="background: #475569">Blur Mode: Off</button>
+      <button id="btn-confirm" type="button">Capture</button>
+    </div>
+    <script type="module" src="/src/renderer/overlay/main.ts"></script>
+  </body>
+</html>
